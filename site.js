@@ -1,30 +1,3 @@
-const english = new URLSearchParams(window.location.search).get("lang") === "en";
-const language = english ? "en" : "zh";
-const languageLink = document.querySelector(".language");
-
-if (english) {
-  document.documentElement.lang = "en";
-  document.title = "Chengyang Zhang · Academic Homepage";
-  document.querySelector('meta[name="description"]').content =
-    "Academic homepage of Chengyang Zhang. Research interests include GeoAI, spatial statistics, explainable spatial machine learning, spatial prediction, and urban analytics.";
-
-  for (const element of document.querySelectorAll("[data-en]")) {
-    element.textContent = element.dataset.en;
-  }
-
-  for (const element of document.querySelectorAll("[data-aria-en]")) {
-    element.setAttribute("aria-label", element.dataset.ariaEn);
-  }
-
-  for (const element of document.querySelectorAll("[data-alt-en]")) {
-    element.alt = element.dataset.altEn;
-  }
-  document.querySelector(".alternate-name").lang = "zh-CN";
-  languageLink.textContent = "中文";
-  languageLink.lang = "zh-CN";
-  languageLink.hreflang = "zh-CN";
-}
-
 function updateNavigation() {
   const hash = window.location.hash;
   const currentSection = hash === "#paper-spthn" ? "#research" : hash || "#top";
@@ -36,8 +9,6 @@ function updateNavigation() {
       link.removeAttribute("aria-current");
     }
   }
-
-  languageLink.href = (english ? "?lang=zh" : "?lang=en") + hash;
 }
 
 window.addEventListener("hashchange", updateNavigation);
@@ -47,9 +18,9 @@ const filterGroup = document.querySelector(".filters");
 const updateList = document.querySelector(".update-list");
 const moreUpdates = document.querySelector(".more-updates");
 const categoryLabels = {
-  paper: { zh: "论文", en: "Paper" },
-  experience: { zh: "经历", en: "Experience" },
-  project: { zh: "项目", en: "Project" }
+  paper: "Paper",
+  experience: "Experience",
+  project: "Project"
 };
 const sortedUpdates = [...updates].sort((a, b) => b.date.localeCompare(a.date));
 const availableCategories = new Set(sortedUpdates.map(update => update.category));
@@ -68,8 +39,7 @@ function makeUpdateRow(update) {
   const copy = document.createElement("div");
   copy.className = "update-copy";
   const heading = document.createElement("h3");
-  const translation = update[language];
-  const title = update.submittedTo ?? translation.title;
+  const title = update.submittedTo ?? update.title;
 
   if (update.link) {
     const link = document.createElement("a");
@@ -87,21 +57,20 @@ function makeUpdateRow(update) {
   copy.append(heading);
   if (update.submittedTo) {
     row.classList.add("submission-row");
-    heading.lang = "en";
     const metadata = document.createElement("p");
     metadata.className = "submission-meta";
     const status = document.createElement("span");
     status.className = "submission-status";
-    status.textContent = english ? "Submitted" : "已投稿";
-    metadata.append(status, english ? "First author" : "第一作者");
+    status.textContent = "Submitted";
+    metadata.append(status, "First author");
     copy.append(metadata);
     row.append(date, copy);
     return row;
   }
 
-  if (translation.description) {
+  if (update.description) {
     const description = document.createElement("p");
-    description.textContent = translation.description;
+    description.textContent = update.description;
     copy.append(description);
   }
 
@@ -118,7 +87,7 @@ function makeUpdateRow(update) {
     const category = document.createElement("span");
     category.className = "update-category";
     category.dataset.category = update.category;
-    category.textContent = categoryLabels[update.category][language];
+    category.textContent = categoryLabels[update.category];
     marker.append(category);
   }
   row.append(date, marker, copy);
@@ -133,7 +102,7 @@ function renderUpdates() {
   if (matchingUpdates.length === 0) {
     const empty = document.createElement("li");
     empty.className = "empty-state";
-    empty.textContent = english ? "No news in this category yet." : "这个分类暂时没有动态。";
+    empty.textContent = "No news in this category yet.";
     updateList.replaceChildren(empty);
   } else {
     const visibleUpdates = showAll ? matchingUpdates : matchingUpdates.slice(0, firstPageSize);
@@ -143,8 +112,8 @@ function renderUpdates() {
   moreUpdates.hidden = matchingUpdates.length <= firstPageSize;
   moreUpdates.setAttribute("aria-expanded", String(showAll));
   moreUpdates.textContent = showAll
-    ? (english ? "Show less ↑" : "收起 ↑")
-    : (english ? `View all ${matchingUpdates.length} updates ↓` : `查看全部 ${matchingUpdates.length} 条动态 ↓`);
+    ? "Show less ↑"
+    : `View all ${matchingUpdates.length} updates ↓`;
 }
 
 for (const filter of filterGroup.querySelectorAll("button")) {
@@ -175,7 +144,7 @@ if (window.location.protocol === "https:" && !localHosts.includes(window.locatio
   const status = visitorCard.querySelector(".visitor-status");
   const details = visitorCard.querySelector(".visitor-details");
 
-  status.textContent = english ? "Updating visitor statistics…" : "正在加载访客统计…";
+  status.textContent = "Updating visitor statistics…";
   mapLink.href = visitorCard.dataset.statsUrl;
   details.href = visitorCard.dataset.statsUrl;
   details.hidden = false;
@@ -185,7 +154,7 @@ if (window.location.protocol === "https:" && !localHosts.includes(window.locatio
     status.hidden = true;
   }, { once: true });
   map.addEventListener("error", () => {
-    status.textContent = english ? "The map is temporarily unavailable." : "访客地图暂时无法加载。";
+    status.textContent = "The map is temporarily unavailable.";
   }, { once: true });
   map.src = visitorCard.dataset.mapUrl;
 }
